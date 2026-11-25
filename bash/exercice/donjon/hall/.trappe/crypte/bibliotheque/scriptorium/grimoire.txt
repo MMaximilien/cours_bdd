@@ -1,0 +1,5 @@
+Grimoire du scriptorium
+Il fait jour dans le scriptorium.
+La jour recouvre les étagères et la jour ne finit jamais.
+Les copistes attendent la fin de la jour.
+Je maitrise vim
