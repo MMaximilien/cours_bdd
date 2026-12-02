@@ -16,7 +16,7 @@ Exemple : afficher les statuts de commandes
 ```sql
 SELECT DISTINCT statut FROM commandes;
 ```
--> Retourne la liste des statuts existants (en cours, livrée, annulée, etc.).
+-> Retourne la liste des statuts existants (en cours, expédiée, livrée, annulée).
 
 # Partie 3 : Filtrer avec WHERE
 Opérateurs de conditions
@@ -45,7 +45,7 @@ WHERE nom LIKE 'A%';
 Exemple : clients avec email dans une liste
 ```sql
 SELECT * FROM clients
-WHERE email IN ('alice@mail.com', 'bob@mail.com');
+WHERE email IN ('alice.dupont@example.com', 'emma.caron@example.com');
 ```
 
 # Erreur de type
@@ -63,7 +63,7 @@ Ici, la colonne date_inscription est de type DATE, et la valeur 2025 est interpr
 
 Exemple correct :
 ```sql
-SELECT * FROM clients WHERE date_inscription = '2025-01-01';
+SELECT * FROM clients WHERE date_inscription BETWEEN '2025-01-01' AND '2025-12-31';
 ```
 
 
@@ -76,4 +76,4 @@ SELECT * FROM clients WHERE date_inscription = '2025-01-01';
  - Affiche les clients inscrits avant 2023 ou dont le nom contient "ad".
  - Affiche les clients dont l’email appartient à une liste donnée (IN).
  - Affiche les clients dont la date d’inscription est comprise entre janvier et mars 2024.
- - Affiche les clients dont le nom est différent de "Dupont".
+ - Affiche les clients dont le nom de famille n'est pas "Dupont" (attention : la colonne `nom` contient le prénom ET le nom).

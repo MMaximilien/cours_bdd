@@ -48,7 +48,7 @@ GROUP BY c.nom;
 |---------|------------|---------|
 |+	|Addition	|SELECT prix + 10 FROM produits;|
 |-	|Soustraction	|SELECT prix - 5 FROM produits;|
-|*	|Multiplication	|SELECT prix * quantite FROM lignes_commandes;|
+|*	|Multiplication	|SELECT quantite * prix_unitaire FROM lignes_commandes;|
 |/	|Division	|SELECT prix / 2 FROM produits;|
 |%	|Modulo (reste d’une division entière)	|SELECT 10 % 3;|
 
@@ -109,24 +109,24 @@ HAVING
     condition_sur_groupes; -- (Obligatoire pour filtrer les agrégats)
  ```
 ### 3. Exemple Pratique : Les Commandes Rares
-Supposons que nous ayons une table Commandes et que nous voulions identifier uniquement les clients ayant effectué moins de 3 commandes au total.
+On veut identifier uniquement les clients ayant effectué moins de 3 commandes au total, à partir de la table commandes.
 
 Pour trouver les clients avec moins de 3 commandes :
 ```SQL
 SELECT
-    id_client,
-    COUNT(id_client) AS nombre_commandes
+    client_id,
+    COUNT(client_id) AS nombre_commandes
 FROM
-    Commandes
+    commandes
 GROUP BY
-    id_client
+    client_id
 HAVING
-    COUNT(id_client) < 3;
+    COUNT(client_id) < 3;
 
 ```
- - `GROUP BY id_client` : Crée des groupes par client.
- - `COUNT(id_client)` : Calcule le nombre de commandes pour chaque groupe.
- - `HAVING COUNT(id_client) < 3`: Filtre les groupes où le décompte est inférieur à 3.
+ - `GROUP BY client_id` : Crée des groupes par client.
+ - `COUNT(client_id)` : Calcule le nombre de commandes pour chaque groupe.
+ - `HAVING COUNT(client_id) < 3`: Filtre les groupes où le décompte est inférieur à 3.
 
 # Exercices pratiques
    1. Afficher les catégories de produits dont le prix moyen est supérieur à 800

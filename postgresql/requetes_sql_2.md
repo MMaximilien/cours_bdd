@@ -68,7 +68,7 @@ CROSS JOIN produits p;
  - Affiche les clients qui n’ont jamais passé de commande.
  - Affiche toutes les commandes avec les produits associés et la quantité commandée.
  - Affiche les clients et les produits qu’ils ont commandés, en utilisant une jointure multiple.
- - Affiche toutes les commandes, même celles sans client (test avec FULL OUTER JOIN).
+ - Affiche tous les clients et toutes les commandes avec un FULL OUTER JOIN. Repère les lignes contenant des NULL : de quel côté sont-elles ? Pourquoi ne peut-il pas exister de commande sans client dans ce schéma ?
  - Affiche toutes les combinaisons possibles entre clients et produits (CROSS JOIN).
  - Affiche les clients qui ont commandé au moins deux produits différents.
  - Affiche les produits qui n’ont jamais été commandés.

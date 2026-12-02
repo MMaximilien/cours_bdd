@@ -59,6 +59,7 @@ SELECT commande_id,
        statut,
        CASE statut
            WHEN 'en cours' THEN 'Commande en préparation'
+           WHEN 'expédiée' THEN 'Commande en cours de livraison'
            WHEN 'livrée' THEN 'Commande terminée'
            WHEN 'annulée' THEN 'Commande annulée'
            ELSE 'Statut inconnu'
@@ -83,6 +84,6 @@ FROM clients;
  - Afficher les clients avec une colonne indiquant "nouveau" si inscrits après 2024, sinon "ancien".
  - Afficher les produits commandés et ajouter une colonne "stock critique" si le stock est inférieur à 5.
  - Utiliser une sous‑requête pour afficher le produit le plus cher commandé par chaque client.
- - Afficher les commandes avec une colonne "statut détaillé" traduite en français (avec CASE).
+ - Afficher les commandes avec une colonne "statut détaillé" qui explique chaque statut en une phrase (avec CASE), par exemple "annulée" -> "Commande annulée, client remboursé".
  - Afficher les clients qui n’ont jamais passé de commande (sous‑requête avec NOT IN).
  - Afficher les lignes de commande avec une colonne calculée "montant_total" et une classification : "petite commande" (<50), "moyenne" (50‑200), "grande" (>200)
