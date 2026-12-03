@@ -26,7 +26,7 @@ La normalisation améliore la qualité du modèle de données : elle rationalise
 
 ## Première Forme Normale (1NF) — règles et exemple
 - Règles essentielles :
-  - Chaque table doit posséder une clé primaire unique (par ex. CustomerID).  
+  - Chaque table doit posséder une clé primaire unique (par ex. id_client).  
   - Chaque attribut doit contenir une valeur atomique (pas de listes ou valeurs multiples dans une même cellule).  
 - Exemple :
     Exemple non normalisé :
@@ -34,7 +34,7 @@ La normalisation améliore la qualité du modèle de données : elle rationalise
     ```Code
     Client(id, nom, commandes)
     ```
-     Ici, client peut contenir une liste de commandes (ex: "cmd1, cmd3, cmd4").
+     Ici, la colonne commandes peut contenir une liste de commandes (ex: "cmd1, cmd3, cmd4").
     
     Correction en 1NF :
     
@@ -42,7 +42,7 @@ La normalisation améliore la qualité du modèle de données : elle rationalise
     Client(id, nom)
     Commande(id_commande, id_client, date)
     ```
-    -> Chaque commande est stocké dans une ligne distincte.
+    -> Chaque commande est stockée dans une ligne distincte.
   
 - Bénéfice : facilite le tri, la recherche et les jointures ; évite les opérations coûteuses d’extraction et de parsing des valeurs multi‑contenues.
 
@@ -52,22 +52,28 @@ La normalisation améliore la qualité du modèle de données : elle rationalise
 - Conditions :
   - La table doit être en 1NF ;  
   - Tous les attributs non‑clé doivent dépendre entièrement de la clé primaire (pas de dépendances partielles sur une composante d’une clé composite).  
-- Quand l'appliquer : utile surtout si la table utilise une clé primaire composite (ex. EmployeeID + DepartmentID) ; si certains attributs n’utilisent qu’une partie de la clé composite, il faut extraire ces attributs dans une table séparée pour éviter les anomalies de suppression et garantir l’intégrité des informations (ex. informations sur le département ne dépendant que de DepartmentID).
+- Quand l'appliquer : utile surtout si la table utilise une clé primaire composite (ex. id_commande + id_produit dans une table de lignes de commande) ; si certains attributs n’utilisent qu’une partie de la clé composite, il faut extraire ces attributs dans une table séparée pour éviter les anomalies de suppression et garantir l’intégrité des informations (ex. informations sur le produit ne dépendant que de id_produit).
 - Exemple:
     Exemple en 1NF mais pas en 2NF :
 
     ```Code
-    Commande(id_commande, id_client, produit, nom_client)
+    LigneCommande(id_commande, id_produit, quantite, nom_produit, date_commande)
     ```
-    Ici, nom_client dépend seulement de id_client, pas de la clé complète id_commande.
-    
+    La clé primaire est composite : (id_commande, id_produit).
+    - quantite dépend de la clé complète (combien de ce produit dans cette commande) : OK.
+    - nom_produit dépend seulement de id_produit : dépendance partielle.
+    - date_commande dépend seulement de id_commande : dépendance partielle.
+
+    Conséquence : le nom d'un produit est recopié dans chaque ligne où il est commandé ; s'il change, il faut modifier toutes ces lignes (anomalie de mise à jour).
+
     Correction en 2NF :
-    
+
     ```Code
-    Client(id_client, nom_client)
-    Commande(id_commande, id_client, produit)
+    Produit(id_produit, nom_produit)
+    Commande(id_commande, date_commande)
+    LigneCommande(id_commande, id_produit, quantite)
     ```
-    -> On sépare les informations du client dans une table dédiée.
+    -> Chaque information est stockée dans la table dont la clé la détermine entièrement.
 - Remarque : une table qui n’a pas de clé composite et qui respecte la 1NF satisfait automatiquement à la 2NF.
 
 ---
@@ -75,7 +81,7 @@ La normalisation améliore la qualité du modèle de données : elle rationalise
 ## Troisième Forme Normale (3NF) — règles et mise en pratique
 - Conditions :
     - la table doit être en 2NF
-    - aucun attribut non-clé ne doit dépendre d'un autre attribut non-clé (on évite les dépendances transitoires).  
+    - aucun attribut non-clé ne doit dépendre d'un autre attribut non-clé (on évite les dépendances transitives).  
 - Conséquence pratique : si un attribut A dépend de B et B dépend de la clé primaire, déplacer A (et B si nécessaire) dans une table distincte liée par clé étrangère.  
 - Exemple :
     - 2NF mais pas en 3NF
@@ -103,7 +109,7 @@ La normalisation améliore la qualité du modèle de données : elle rationalise
 ## Processus recommandé pour normaliser jusqu’à 3NF
 1. Vérifier la 1NF : créer des clés primaires et s’assurer que chaque attribut est atomique.  
 2. Identifier les clés composites et vérifier la 2NF : déplacer les attributs dépendant d’une partie de la clé vers de nouvelles tables.  
-3. Traiter les dépendances transitoires pour atteindre la 3NF : extraire les attributs qui dépendent d’autres attributs non‑clé dans des tables dédiées.  
+3. Traiter les dépendances transitives pour atteindre la 3NF : extraire les attributs qui dépendent d’autres attributs non‑clé dans des tables dédiées.  
 4. Après conception, tester les cas d’usage courants (insertions, suppressions, mises à jour) pour vérifier qu’aucune anomalie ne survient et mesurer l’impact des jointures sur les performances.
 
 ---

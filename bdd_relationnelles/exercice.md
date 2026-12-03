@@ -6,28 +6,42 @@ Modéliser le schéma relationnel d’une base de données permettant de gérer 
 ---
 
 ## Contexte
-Une bibliothèque souhaite suivre les livres disponibles, les étudiants qui les empruntent, et les dates d’emprunt et de retour. Elle veut aussi connaître les auteurs des livres et les départements auxquels les étudiants appartiennent.
+Une bibliothèque souhaite suivre les livres disponibles, les étudiants qui les empruntent, et les dates d’emprunt et de retour. Elle veut aussi connaître les auteurs des livres et les cursus auxquels les étudiants appartiennent.
 
 ---
 
 ## Données à modéliser
 
-Entités principales
+Entités principales (à compléter : seuls les premiers attributs sont donnés)
 - Livre
   - id (clé primaire)
   - titre
-  - année_publication
+  - annee_publication
   - auteur_id (clé étrangère vers Auteur)
 
 - Auteur
   - id (clé primaire)
   - ...
 
+- Etudiant
+  - id (clé primaire)
+  - ...
+
+- Cursus
+  - id (clé primaire)
+  - ...
+
+- Emprunt
+  - id (clé primaire)
+  - ...
+
+> Conseil : pas d’accents ni d’espaces dans les noms de tables et de colonnes (`annee_publication` et non `année_publication`).
+
 ---
 
 ## Relations à représenter
 - Un auteur peut avoir écrit plusieurs livres (relation un-à-plusieurs).
-- Un livre peut être emprunté plusieurs fois, mais un emprunt concerne un seul livre et un seul étudiant (relation plusieurs-à-plusieurs via la table Emprunt).
+- Un étudiant peut emprunter plusieurs livres et un livre peut être emprunté par plusieurs étudiants au fil du temps (relation plusieurs-à-plusieurs). Chaque emprunt concerne un seul livre et un seul étudiant : c’est la table Emprunt qui fait le lien.
 - Un étudiant appartient à un seul cursus, mais un cursus peut avoir plusieurs étudiants (relation un-à-plusieurs).
 
 ---
@@ -36,6 +50,7 @@ Entités principales
 - Les clés primaires et étrangères.
 - Les types de relations (1:N, N:N).
 - Les options ON DELETE (CASCADE ou SET NULL selon les cas).
+- Les contraintes d’intégrité utiles (NOT NULL, UNIQUE, CHECK).
 - Atomicité des attributs (pas de listes dans une cellule).
 
 ---
@@ -43,31 +58,40 @@ Entités principales
 ## Outil recommandé pour créer le schéma
 Utilisez [dbdiagram.io](https://dbdiagram.io/home) — un outil gratuit et intuitif pour créer des schémas relationnels en ligne.
 
-> Vous pouvez y décrire votre modèle en pseudo-SQL comme ceci :
-```sql
+> Vous pouvez y décrire votre modèle avec sa syntaxe (DBML, proche du SQL) comme ceci :
+```
 Table livre {
   id int [pk]
   titre varchar
-  année_publication int
+  annee_publication int
   auteur_id int [ref: > auteur.id]
 }
 
 Table auteur {
   id int [pk]
-  ...}
+  ...
+}
 ```
 
 ---
 
-### Livrables attendus
+## Livrables attendus
 - Un schéma relationnel clair avec les entités, attributs, clés et relations.
 - Une capture ou export du schéma depuis dbdiagram.io.
 - Une brève justification des choix de modélisation (relations, contraintes, etc.).
-- Créer les tables dans postgres dans une nouvelle base de donnée bibliothèque
+- Les tables créées dans PostgreSQL, dans une nouvelle base de données bibliotheque.
 
+---
+
+## Ouvrir psql
+Le serveur PostgreSQL du cours tourne dans le conteneur Docker `codespace-postgres` (voir [postgresql/README.md](../postgresql/README.md) pour le démarrer). Pour ouvrir psql à l’intérieur :
+
+```bash
+docker exec -it codespace-postgres psql -U postgres
+```
 
 ## Créer la base
-Depuis psql (ou via docker exec si tu es dans un container) :
+Dans psql :
 
 ```sql
 CREATE DATABASE bibliotheque;
@@ -75,20 +99,29 @@ CREATE DATABASE bibliotheque;
 -> Ici la base se nomme bibliotheque
 
 ## Se connecter à la base
-Toujours dans psql :
+Toujours dans psql (commande propre à psql, ce n’est pas du SQL) :
 
-```bash
+```
 \c bibliotheque
 ```
-ou en ligne de commande :
+ou directement depuis le terminal :
 
 ```bash
-psql -h localhost -U postgres -d bibliotheque
+docker exec -it codespace-postgres psql -U postgres -d bibliotheque
 ```
+
 ## Créer les tables
-Une fois connecté à la nouvelle base, exécuter le script :
+Une fois connecté à la nouvelle base, écrire et exécuter le script de création. Une table doit exister avant qu’une autre puisse la référencer : on crée donc d’abord les tables « parentes » (auteur, cursus), puis celles qui contiennent des clés étrangères (livre, etudiant, emprunt).
+
+Début du script :
 
 ```sql
+-- Table Auteur (créée en premier : livre la référence)
+CREATE TABLE auteur (
+    id SERIAL PRIMARY KEY
+    -- ... à compléter
+);
+
 -- Table Livre
 CREATE TABLE livre (
     id SERIAL PRIMARY KEY,
