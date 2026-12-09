@@ -34,18 +34,19 @@ conn.close()
 ### 3. Écrire le Dockerfile
 Dans le tableau suivant, vous trouverez des informations sur les principales commandes qui peuvent être utilisées dans un dockerfile.
 
-|Mot-clef|Utilisation|
-|--------|-----------|
-|FROM image_name:tag	|pour choisir l'image de base|
-|RUN bash_ command	|pour exécuter une commande bash|
-|ADD path_to_local_file path_to_file_in_the_image	|pour copier un fichier depuis la machine hôte vers l'image
-|WORKDIR path_in_the_image	|pour changer le dossier courant|
-|EXPOSE port	|pour exposer un port du container|
-|CMD	|pour choisir la commande utilisé au démarrage|
-|ENTRYPOINT bash_command	|pour choisir les modes d'entrée dans le container|
-|ENV variable value	|pour définir des variables d'environnement|
-|VOLUME [mounting_point]	|pour créer des points de monture|
-|LABEL	|pour ajouter des métadonnées à l'image|
+|Mot-clef|Utilisation|Exemple|
+|--------|-----------|-------|
+|FROM image_name:tag	|pour choisir l'image de base|`FROM python:3.11-alpine`|
+|RUN bash_command	|pour exécuter une commande bash pendant la construction de l'image|`RUN pip install psycopg2-binary`|
+|COPY path_to_local_file path_to_file_in_the_image	|pour copier un fichier ou un dossier depuis la machine hôte vers l'image|`COPY query.py /app/query.py`|
+|ADD path_to_local_file path_to_file_in_the_image	|comme COPY, mais sait aussi décompresser une archive `.tar` ou télécharger une URL (on préfère COPY pour une simple copie)|`ADD donnees.tar.gz /app/donnees/`|
+|WORKDIR path_in_the_image	|pour changer le dossier courant (créé s'il n'existe pas). Les instructions suivantes (`COPY`, `RUN`, `CMD`...) s'exécutent dans ce dossier : on peut alors le désigner par `.`|`WORKDIR /app` puis `COPY query.py .` (copie dans `/app/query.py`)|
+|EXPOSE port	|pour indiquer le port sur lequel le container écoute (documentation : l'ouverture réelle se fait avec `-p` au lancement)|`EXPOSE 8000`|
+|CMD ["commande", "argument", ...]	|pour choisir la commande utilisée au démarrage du container|`CMD ["python3", "query.py"]`|
+|ENTRYPOINT ["commande", ...]	|pour fixer le programme lancé au démarrage ; les arguments de CMD ou de `docker run` lui sont ajoutés|`ENTRYPOINT ["python3"]`|
+|ENV variable=value	|pour définir des variables d'environnement|`ENV DB_HOST=localhost`|
+|VOLUME [mounting_point]	|pour créer des points de montage (dossiers dont les données sont conservées hors du container)|`VOLUME ["/app/data"]`|
+|LABEL cle=valeur	|pour ajouter des métadonnées à l'image|`LABEL auteur="prenom.nom" version="1.0"`|
 
 On utilise alpine pour une image légère, et on installe psycopg2-binary :
 ```bash
@@ -61,7 +62,9 @@ RUN pip install psycopg2-binary
 
 # Copier le script dans l'image
 WORKDIR /app
-COPY query.py /app/query.py
+COPY query.py .
+# Équivalent, en écrivant le chemin complet (fonctionne aussi) :
+# COPY query.py /app/query.py
 
 # Définir la commande de démarrage
 CMD ["python3", "query.py"]
@@ -71,6 +74,7 @@ CMD ["python3", "query.py"]
 ```bash
 docker image build . -t my_postgres_query:latest
 ```
+L'option `-t` signifie tag. Elle sert à donner un nom et éventuellement une version (tag) à l'image Docker créée lors du build.
 
 ### 5. Lancer le container
 Attention : le container doit pouvoir accéder à ta base PostgreSQL.
@@ -80,6 +84,12 @@ Si PostgreSQL tourne sur ta machine hôte, il faut utiliser l’option --network
 ```bash
 docker run --rm --network host my_postgres_query:latest
 ```
+|Élément|Signification|
+|-------|-------------|
+|`docker run`|Crée et démarre un conteneur à partir d'une image Docker.|
+|`--rm`|Supprime automatiquement le conteneur lorsqu'il s'arrête.|
+|`--network host`|Utilise directement le réseau de la machine hôte au lieu d'un réseau Docker isolé.|
+|`my_postgres_query:latest`|Nom et tag de l'image à exécuter.|
 
 ### 6. Résultat attendu
 Le container exécute query.py au démarrage et affiche toutes les lignes de la table clients.
