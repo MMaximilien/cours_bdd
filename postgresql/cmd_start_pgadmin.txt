@@ -1,0 +1,4 @@
+# Commande pour démarer postgresql (codespace-postgres) et pgadmin (codespace-pgadmin). 
+# À exécuter dans "/workspaces/cours_bdd/postgresql". 
+docker-compose -f ./docker-compose2.yml up
+
